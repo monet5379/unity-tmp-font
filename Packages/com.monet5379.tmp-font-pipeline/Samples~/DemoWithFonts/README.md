@@ -1,6 +1,6 @@
 # Demo (Noto + Baked Atlas) sample
 
-Package Manager에서 **Import**한 뒤, 한 번 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**을 실행하세요. Apply Active Profile·프로필 Generated 폴더·`FontRoleCatalog` 참조가 Import 경로에 맞춰집니다.
+Package Manager에서 **Import**한 뒤, 한 번 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**을 실행한다. Apply Active Profile·프로필 Generated 폴더·`FontRoleCatalog` 참조가 Import 경로에 맞춰진다.
 
 ## 포함
 
@@ -10,7 +10,7 @@ Package Manager에서 **Import**한 뒤, 한 번 **Tools → TMP Font Pipeline �
 - `Settings/` — `FontAtlasApplyProfile`, `FontRoleCatalog` (경로 연결 메뉴로 Generated·폰트 참조 갱신)
 - `SampleFontWarmupTarget` — `Settings/FontRoleCatalog` 할당 후 Warmup에 사용
 
-씬·UI 데모는 포함하지 않습니다. 슬림 예시만 필요하면 **Demo (JSON + Warmup)** 샘플만 Import하세요.
+씬·UI 데모는 포함하지 않는다. 슬림 예시만 필요하면 **Demo (JSON + Warmup)** 샘플만 Import한다.
 
 ## Import 후 (권장 순서)
 
