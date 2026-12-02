@@ -62,7 +62,7 @@ Package Manager에서 **TMP Font Pipeline** → **Samples**에서 Import한다.
 
 ## 레포 문서
 
-불변조건·파이프라인 Architecture는 [GitHub 레포 README](https://github.com/monet5379/unity-tmp-font) 및 [`docs/architecture/Architecture_TmpFontPipeline.md`](https://github.com/monet5379/unity-tmp-font/blob/main/docs/architecture/Architecture_TmpFontPipeline.md)를 참고한다.
+불변조건과 파이프라인은 [GitHub 레포 README](https://github.com/monet5379/unity-tmp-font)를 참고한다.
 
 ## License
 

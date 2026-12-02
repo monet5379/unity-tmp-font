@@ -65,4 +65,4 @@
 ### Notes
 
 - Git URL pin: `https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.1.0`
-- 구조·불변조건: [레포 README](https://github.com/monet5379/unity-tmp-font) · [Architecture](https://github.com/monet5379/unity-tmp-font/blob/main/docs/architecture/Architecture_TmpFontPipeline.md)
+- 구조·불변조건: [레포 README](https://github.com/monet5379/unity-tmp-font)

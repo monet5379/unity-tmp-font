@@ -2,7 +2,7 @@
 
 로컬라이즈 JSON에서 고유 글자를 추출하고, 런타임 TMP 폰트 워밍업으로 Dynamic atlas 성장·첫 draw 스파이크를 플레이 밖으로 옮기는 파이프라인이에요.
 
-**구조·Extract → Apply → Warmup** 상세는 [Architecture](docs/architecture/Architecture_TmpFontPipeline.md)가 정본이다. 아래 **불변조건**만 README 계약이다.
+아래 **불변조건**이 이 패키지의 계약이다.
 
 **포함**
 
@@ -59,7 +59,7 @@ https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp
 - 추출 전 sanitize로 TMP 태그·placeholder·토큰을 제거해요 — JSON 원문을 그대로 아틀라스에 넣지 않아요. **런타임 표시**(Demo `DemoStringTable`)는 JSON 필드를 그대로 읽어요 — 화면용 문장은 JSON에 완성형으로 두세요(런타임 `[token]` 치환 없음).
 - UI·Dialogue 버킷을 분리해, 대화 전용 CJK가 UI 폰트 atlas를 불필요하게 키우지 않아요.
 - **Font usage role:** `Ui` = 인게임 공용(Demo Medium), `Dialogue` = 대화(Regular). weight enum이 아니라 어떤 Static asset에 어떤 extract 버킷을 넣을지 구분해요.
-- **패키지 기본:** 유럽어 Extract는 **언어별** (`unique_chars_English.txt` 등). **이 repo (드래곤이즈데드와 동일):** Extract **유럽어 통합(MergedEuropean)** + EN~ES는 `Assets/Addressables/Font/EN` 공용 SDF · Apply `FontAtlasBucket.European` (Ui/Dialogue 역할별 txt 2개).
+- **패키지 기본:** 유럽어 Extract는 **언어별** (`unique_chars_English.txt` 등). **이 repo:** Extract **유럽어 통합(MergedEuropean)** + EN~ES는 `Assets/Addressables/Font/EN` 공용 SDF · Apply `FontAtlasBucket.European` (Ui/Dialogue 역할별 txt 2개).
 - **선택(소비 프로젝트):** PerLanguage 모드면 Ui/Dialogue마다 언어별 txt · Apply는 `English` … `Spanish` bucket.
 - 간체 중국어 필드명은 **`SimplifiedChinese`** (정식 철자)예요.
 
@@ -111,7 +111,7 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 
 **이 repo — Apply·Catalog (버전 관리)** — `Assets/Project/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog`. Active Profile·Extract 폴더는 `ProjectExtractPathDefaults`가 첫 Editor 로드 시 EditorPrefs에 넣어요.
 
-Demo 매핑 (드래곤이즈데드 `Font_European` 패턴):
+Demo 매핑 (유럽어 통합 `Font_European` 패턴):
 
 | Bucket | Role | Static asset |
 |--------|------|----------------|
@@ -181,20 +181,10 @@ public sealed class MyFontWarmupTarget : IFontWarmupTarget
 
 Static·Dynamic Noto 폰트 에셋: `Assets/Addressables/Font/` (OFL, 각 TTF `.meta` 참고).
 
-## 관련
-
-- [TMP Static 폰트 아틀라스](https://monet5379.github.io/notes/tmp-static-font-atlas/) — 설계 배경 (Dragon 맥락)
-- [TMP 폰트 워밍업](https://monet5379.github.io/notes/tmp-font-warmup/) — warmup vs Static SSOT
-- [TMP Font Pipeline (사이트)](https://monet5379.github.io/projects/tmp-font-pipeline/) — 포트폴리오 개요
-
-## Architecture
-
-- [Architecture_TmpFontPipeline](docs/architecture/Architecture_TmpFontPipeline.md) — asmdef · Extract → Apply → Warmup · Demo vs Samples~
-
 ## 라이선스
 
 [MIT](LICENSE)
 
 ---
 
-README 본문은 AI-assisted로 작성·갱신했으며, 계약·코드와 충돌하면 **코드·Architecture**가 우선이다.
+README 본문은 AI-assisted로 작성·갱신했으며, 계약·코드와 충돌하면 **코드**가 우선이다.
