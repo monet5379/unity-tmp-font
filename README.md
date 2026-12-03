@@ -44,7 +44,7 @@ https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp
 > [!NOTE]
 > **이 repo에서 확인 (선택)**
 >
-> - **개발용 repo:** `Assets/Project` · `Assets/Scenes` 놀이터 + `Assets/Addressables/JSON` · `Assets/Project/Font/Generated` · 버전 관리된 `FontAtlasApplyProfile` · `FontRoleCatalog`. Package Manager UPM 샘플 **Import는 하지 않는다** (Addressables JSON과 겹치면 Extract 입력이 헷갈린다). 소비 프로젝트는 [패키지 README — Samples](Packages/com.monet5379.tmp-font-pipeline/README.md#samples) — **Demo (JSON + Warmup)** 또는 **Demo (Noto + Baked Atlas)**.
+> - **개발용 repo:** `Assets/Project` · `Assets/Scenes` 놀이터 + `Assets/Addressables/JSON` · `Assets/Project/Content/Font/Generated` · 버전 관리된 `FontAtlasApplyProfile` · `FontRoleCatalog`. Package Manager UPM 샘플 **Import는 하지 않는다** (Addressables JSON과 겹치면 Extract 입력이 헷갈린다). 소비 프로젝트는 [패키지 README — Samples](Packages/com.monet5379.tmp-font-pipeline/README.md#samples) — **Demo (JSON + Warmup)** 또는 **Demo (Noto + Baked Atlas)**.
 > - Unity로 **repo 루트**를 연다 → `Assets/Scenes/SampleScene` Play → 국기 버튼·key picker로 warmup·라벨을 확인한다.
 > - Demo 스크립트·씬·프로필 에셋은 **패키지·설치 대상이 아니다.** Extract·Apply Active 경로는 `Assets/Project/Editor/ProjectExtractPathDefaults`가 EditorPrefs에 시드한다. 런타임 Demo asmdef(`Assets/Project/Scripts/TmpFontPipeline.Demo.asmdef`)는 **`TmpFontPipeline.Runtime`** (`Packages/.../Runtime/TmpFontPipeline.Runtime.asmdef`)을 참조한다.
 > - Extract JSON/출력 폴더·Apply Active Profile은 창·`EditorPrefs`·프로필 에셋으로 **직접 지정**한다. 패키지에 Demo 기본 경로는 없다.
@@ -83,10 +83,10 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 
 **Tools → TMP Font Pipeline → 창 열기** → **추출** 탭.
 
-1. **JSON 폴더** · **출력 폴더** 지정 (값은 `EditorPrefs`에 저장. 이 repo는 최초 실행 시 `Assets/Project/Editor/ProjectExtractPathDefaults`가 JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Font/Generated`로 시드).
+1. **JSON 폴더** · **출력 폴더** 지정 (값은 `EditorPrefs`에 저장. 이 repo는 최초 실행 시 `Assets/Project/Editor/ProjectExtractPathDefaults`가 JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Content/Font/Generated`로 시드).
 2. 파서(`JsonUtility` 기본, 불규칙 JSON은 `Newtonsoft`) · **유럽어 추출** — **이 repo 기본 `유럽어 통합`** (`ProjectExtractPathDefaults`).
 3. **고유 문자 추출**. `String*.json` 수정 후에는 **추출을 다시** 실행해 Generated txt와 맞춘다.
-   - **이 repo 예:** JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Font/Generated` (`unique_chars_*.txt`)
+   - **이 repo 예:** JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Content/Font/Generated` (`unique_chars_*.txt`)
 
 | 출력 | 소스 |
 |------|------|
@@ -102,7 +102,7 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 
 같은 창 → **적용** 탭.
 
-1. **Apply 프로필** 지정 (이 repo: `ProjectExtractPathDefaults`가 Active Profile을 `Assets/Project/Font/FontAtlasApplyProfile`로 시드), 엔트리 **켜** 토글(또는 **전체 켜기** / **전체 끄기**).
+1. **Apply 프로필** 지정 (이 repo: `ProjectExtractPathDefaults`가 Active Profile을 `Assets/Project/Content/Font/FontAtlasApplyProfile`로 시드), 엔트리 **켜** 토글(또는 **전체 켜기** / **전체 끄기**).
 2. **Generated 문자 적용**.
    - Enabled 항목 중 **동일 `TMP_FontAsset`이 두 번 이상**이면 Console·Apply 탭에 경고한다 (실수 방지). `MergedEuropean`처럼 **서로 다른 폰트**에 같은 txt를 bake하는 구성은 Bucket만 같고 폰트가 다르면 경고하지 않는다.
    - **Ping**은 Project 창에서 프로필 에셋을 하이라이트한다.
@@ -113,7 +113,7 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 
 **도움말** 탭은 추출 → 적용 단계 요약만 보여 준다. UPM **Demo (Noto + Baked Atlas)** Import 후에는 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**을 쓴다.
 
-**이 repo — Apply·Catalog (버전 관리)** — `Assets/Project/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog`. Active Profile·Extract 폴더는 `ProjectExtractPathDefaults`가 첫 Editor 로드 시 EditorPrefs에 넣는다.
+**이 repo — Apply·Catalog (버전 관리)** — `Assets/Project/Content/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog`. Active Profile·Extract 폴더는 `ProjectExtractPathDefaults`가 첫 Editor 로드 시 EditorPrefs에 넣는다.
 
 Demo 매핑 (유럽어 통합 `Font_European` 패턴):
 
@@ -165,7 +165,7 @@ public sealed class MyFontWarmupTarget : IFontWarmupTarget
 
 놀이터 전용이다. 출시용 로컬라이즈·Font Asset 템플릿이 아니다.
 
-1. **Extract** 후 **Apply** — Static SDF가 `Assets/Project/Font/Generated/`와 일치하는지 확인 (프로필·Catalog는 repo에 있음).
+1. **Extract** 후 **Apply** — Static SDF가 `Assets/Project/Content/Font/Generated/`와 일치하는지 확인 (프로필·Catalog는 repo에 있음).
 2. **`Assets/Scenes/SampleScene.unity`** 열고 Play.
 
 | 오브젝트 | 스크립트 | 역할 |

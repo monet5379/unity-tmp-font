@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14759852fd115684395b938eee397457, type: 3}
   m_Name: FontAtlasApplyProfile
   m_EditorClassIdentifier: TmpFontPipeline.Runtime::TmpFontPipeline.FontAtlasApplyProfile
-  _generatedFolder: Assets/Project/Font/Generated
+  _generatedFolder: Assets/Project/Content/Font/Generated
   _entries:
   - Bucket: 0
     Role: 0
