@@ -204,6 +204,7 @@ namespace TmpFontPipeline.Editor
             else
             {
                 EditorGUILayout.LabelField("Generated 폴더", _profile.GeneratedFolder);
+                EditorGUILayout.LabelField("숫자 고정 세트", _profile.NumberCharacters);
                 if (string.IsNullOrWhiteSpace(_profile.GeneratedFolder))
                 {
                     EditorGUILayout.HelpBox(
@@ -295,9 +296,14 @@ namespace TmpFontPipeline.Editor
                 SerializedProperty fontProp = entryProp.FindPropertyRelative("FontAsset");
 
                 FontAtlasApplyEntry runtimeEntry = i < _profile.Entries.Count ? _profile.Entries[i] : null;
-                string txtPath = runtimeEntry != null ? _profile.GetResolvedPath(runtimeEntry) : string.Empty;
-                bool txtExists = !string.IsNullOrEmpty(txtPath) && File.Exists(AssetPathToAbsolute(txtPath));
-                int charCount = txtExists ? CountCharsInGeneratedFile(txtPath) : 0;
+                bool fixedChars = FontAtlasApplyProfile.UsesFixedCharacters(runtimeEntry);
+                string txtPath = runtimeEntry != null && !fixedChars ? _profile.GetResolvedPath(runtimeEntry) : string.Empty;
+                bool txtExists = fixedChars
+                    ? _profile.NumberCharacters.Length > 0
+                    : !string.IsNullOrEmpty(txtPath) && File.Exists(AssetPathToAbsolute(txtPath));
+                int charCount = fixedChars
+                    ? _profile.NumberCharacters.Length
+                    : txtExists ? CountCharsInGeneratedFile(txtPath) : 0;
 
                 using (new EditorGUILayout.HorizontalScope())
                 {
@@ -309,7 +315,7 @@ namespace TmpFontPipeline.Editor
                         EditorGUILayout.ObjectField(fontProp.objectReferenceValue, typeof(Object), false);
                     }
 
-                    EditorGUILayout.LabelField(txtExists ? "✓" : "✗", GUILayout.Width(36f));
+                    EditorGUILayout.LabelField(fixedChars ? "고정" : txtExists ? "✓" : "✗", GUILayout.Width(36f));
                     EditorGUILayout.LabelField(txtExists ? charCount.ToString() : "-", GUILayout.Width(52f));
                 }
             }

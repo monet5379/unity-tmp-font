@@ -32,7 +32,7 @@
 Package Manager → **Install package from git URL**:
 
 ```text
-https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.2.1
+https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.3.0
 ```
 
 ### 로컬 임베디드
@@ -58,7 +58,9 @@ https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp
 - Warmup **sample text는 역할별**이다 — Ui는 UI 버킷 문자열(예: `Confirm`), Dialogue는 dialogue 버킷(예: `dlg_intro`). sample은 대상 Static atlas와 **같은 추출 버킷**에서 고른다.
 - 추출 전 sanitize로 TMP 태그·placeholder·토큰을 제거한다 — JSON 원문을 그대로 아틀라스에 넣지 않는다. **런타임 표시**(Demo `DemoStringTable`)는 JSON 필드를 그대로 읽는다 — 화면용 문장은 JSON에 완성형으로 둔다(런타임 `[token]` 치환 없음).
 - UI·Dialogue 버킷을 분리해, 대화 전용 CJK가 UI 폰트 atlas를 불필요하게 키우지 않는다.
-- **Font usage role:** `Ui` = 인게임 공용(Demo Medium), `Dialogue` = 대화(Regular). weight enum이 아니라 어떤 Static asset에 어떤 extract 버킷을 넣을지 구분한다.
+- **Font usage role:** `Ui` = 인게임 공용(Demo Medium), `Dialogue` = 대화(Regular), `Number` = 숫자 전용. weight enum이 아니라 어떤 Static asset에 어떤 글자 세트를 넣을지 구분한다. int 직렬화(`Ui=0`·`Dialogue=1`·`Number=2`)라 값을 바꾸지 않는다.
+- **숫자 역할은 고정 세트로 굽는다.** JSON 추출 txt가 아니라 Apply 프로필의 **숫자 고정 세트**(기본 `0123456789+-x,.%`)를 쓴다. 단위 접미사 등은 소비 프로젝트가 프로필에서 늘린다. 숫자 SDF는 언어별로 지정하되 여러 언어가 같은 SDF를 써도 된다. 이때 Apply 엔트리는 SDF당 하나만 둔다.
+- **Bold는 Font Weights 700으로 굽는다.** Apply 대상 에셋의 Font Weights Bold(700) 칸에 Static 에셋이 연결돼 있으면, 같은 글자 세트로 그 에셋도 굽는다. 연결이 없거나 Static이 아니면 기존처럼 대상만 굽는다.
 - **패키지 기본:** 유럽어 Extract는 **언어별** (`unique_chars_English.txt` 등). **이 repo:** Extract **유럽어 통합(MergedEuropean)** + EN~ES는 `Assets/Addressables/Font/EN` 공용 SDF · Apply `FontAtlasBucket.European` (Ui/Dialogue 역할별 txt 2개).
 - **선택(소비 프로젝트):** PerLanguage 모드면 Ui/Dialogue마다 언어별 txt · Apply는 `English` … `Spanish` bucket.
 - 간체 중국어 필드명은 **`SimplifiedChinese`** (정식 철자)다.
@@ -105,6 +107,8 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
    - Enabled 항목 중 **동일 `TMP_FontAsset`이 두 번 이상**이면 Console·Apply 탭에 경고한다 (실수 방지). `MergedEuropean`처럼 **서로 다른 폰트**에 같은 txt를 bake하는 구성은 Bucket만 같고 폰트가 다르면 경고하지 않는다.
    - **Ping**은 Project 창에서 프로필 에셋을 하이라이트한다.
    - Apply 시 대상 atlas 크기를 `2048x2048`로 맞춘 뒤 bake한다.
+   - **숫자** 역할 엔트리는 Generated txt 대신 프로필의 숫자 고정 세트로 굽는다(표의 Txt 칸 `고정`).
+   - 대상의 Font Weights 700에 연결된 Bold 에셋도 같은 글자 세트로 이어서 굽는다.
 3. 대상 Font Asset의 Atlas Population Mode = **Static** 확인.
 
 **도움말** 탭은 추출 → 적용 단계 요약만 보여 준다. UPM **Demo (Noto + Baked Atlas)** Import 후에는 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**을 쓴다.
@@ -124,7 +128,7 @@ Demo 매핑 (유럽어 통합 `Font_European` 패턴):
 
 ## Runtime — 폰트 조회
 
-**Font Role Catalog** (`Assets → Create → TMP 폰트 파이프라인 → 폰트 역할 카탈로그`) — `LanguageId` + `Ui` / `Dialogue` → `TMP_FontAsset`.
+**Font Role Catalog** (`Assets → Create → TMP 폰트 파이프라인 → 폰트 역할 카탈로그`) — `LanguageId` + `Ui` / `Dialogue` / `Number` → `TMP_FontAsset`. `NumberFont`가 비어 있으면 숫자 역할은 null이다.
 
 이 repo에는 `Assets/Addressables/Scriptable/FontRoleCatalog`가 포함된다. 소비 프로젝트는 Catalog를 직접 만들거나, **Demo (Noto + Baked Atlas)** 샘플 Import 후 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**로 `Settings/FontRoleCatalog`를 쓸 수 있다 ([패키지 README — Samples](Packages/com.monet5379.tmp-font-pipeline/README.md#samples)).
 
@@ -138,6 +142,7 @@ Ui·Dialogue Static atlas는 **서로 다른 추출 버킷**(`unique_chars_*.txt
 |------|------------------|---------|
 | `Ui` | `StringUI` → `Confirm` | `확인` |
 | `Dialogue` | `StringDialogue` → `dlg_intro` | `어서 오세요, 모험가.` |
+| `Number` | 언어 공통 고정 문자열 | `1,234.5+67-8x` |
 
 `FontWarmupSampleText.GetForLanguage(languageId, role)`는 Demo JSON 키와 맞춘 **편의 기본값**이다. 게임 문자열이 다르면 `GetSampleText`를 override하되, 각 sample은 해당 role의 추출 charset 안에 둔다.
 
@@ -154,7 +159,7 @@ public sealed class MyFontWarmupTarget : IFontWarmupTarget
 }
 ```
 
-`FontWarmupService`는 **Ui → Dialogue** 순, font 1개당 1프레임이다. supersede 시 `onSuperseded`가 호출된다. warmup 중 input block은 호출 측 책임이다(Demo 참고).
+`FontWarmupService`는 **Ui → Dialogue → Number** 순, font 1개당 1프레임이다. supersede 시 `onSuperseded`가 호출된다. warmup 중 input block은 호출 측 책임이다(Demo 참고).
 
 ## Demo (선택)
 

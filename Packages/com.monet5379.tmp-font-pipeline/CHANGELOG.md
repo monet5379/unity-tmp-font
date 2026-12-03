@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+### Added
+
+- `FontUsageRole.Number`(`=2`, 기존 `Ui=0`·`Dialogue=1` 값 유지) · `LanguageFontRoleGroup.NumberFont` — `FontRoleCatalog.GetFont`·`GetFontsForWarmup`·`FontWarmupService`가 숫자 폰트를 다룬다. 숫자 warmup sample은 언어 공통(`FontWarmupSampleText.Number`)
+- `FontAtlasApplyProfile` 숫자 고정 세트(`NumberCharacters`, 기본 `0123456789+-x,.%`) — 숫자 역할 엔트리는 Generated txt 대신 이 세트로 굽는다
+- Apply — 대상의 Font Weights Bold(700)에 Static 에셋이 연결돼 있으면 같은 글자 세트로 함께 굽는다
+- `FontAtlasApplier.TryResolveCharacters` · `GetBoldTypeface`
+- 패키지 EditMode 테스트 `TmpFontPipeline.Editor.Tests` · 개발 repo Apply 통합 테스트 `TmpFontPipeline.Project.Tests`
+
+### Notes
+
+- Git URL pin: `https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.3.0`
+
 ## [0.2.1] - 2026-10-30
 
 ### Removed

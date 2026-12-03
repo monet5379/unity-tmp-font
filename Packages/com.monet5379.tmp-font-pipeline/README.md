@@ -16,7 +16,7 @@
 2. 아래 URL 입력 (태그는 릴리스 버전에 맞게 변경):
 
 ```text
-https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.2.1
+https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.3.0
 ```
 
 ### 로컬 임베디드
@@ -45,7 +45,7 @@ Package Manager에서 **TMP Font Pipeline** → **Samples**에서 Import한다.
 | 탭 | 역할 |
 | --- | --- |
 | **추출** | **JSON 폴더** · **출력 폴더** (값은 `EditorPrefs`에 저장). 비어 있으면 창에서 직접 지정. `String*.json` → `unique_chars_*.txt` |
-| **적용** | **Apply 프로필** (`FontAtlasApplySettings` Active 경로). 엔트리 **켜** 후 **Generated 문자 적용** (atlas 2048 bake) |
+| **적용** | **Apply 프로필** (`FontAtlasApplySettings` Active 경로). 엔트리 **켜** 후 **Generated 문자 적용** (atlas 2048 bake). **숫자** 역할은 프로필의 숫자 고정 세트로 굽고, Font Weights 700에 연결된 Bold 에셋도 같은 글자로 굽는다 |
 | **도움말** | 단계 요약. Noto 샘플 Import 후 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결** |
 
 패키지는 `Assets/Demo/...` 같은 고정 Demo 경로를 넣지 않는다. JSON·Generated·프로필 경로는 **소비 프로젝트**가 정한다.
@@ -56,8 +56,8 @@ Package Manager에서 **TMP Font Pipeline** → **Samples**에서 Import한다.
 
 ## Runtime
 
-- **Font Role Catalog** — `Assets → Create → TMP 폰트 파이프라인 → 폰트 역할 카탈로그` (`LanguageId` + `Ui` / `Dialogue` → `TMP_FontAsset`). **Demo (Noto + Baked Atlas)** Import 시 `Settings/FontRoleCatalog` + **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**.
-- **`IFontWarmupTarget`** — 게임 코드에서 구현. `FontWarmupService.RequestWarmup` (Ui → Dialogue, font 1개당 1프레임)
+- **Font Role Catalog** — `Assets → Create → TMP 폰트 파이프라인 → 폰트 역할 카탈로그` (`LanguageId` + `Ui` / `Dialogue` / `Number` → `TMP_FontAsset`). **Demo (Noto + Baked Atlas)** Import 시 `Settings/FontRoleCatalog` + **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**.
+- **`IFontWarmupTarget`** — 게임 코드에서 구현. `FontWarmupService.RequestWarmup` (Ui → Dialogue → Number, font 1개당 1프레임)
 - **`FontWarmupSampleText.GetForLanguage`** — 편의용 짧은 문구 (Demo JSON 키와 맞춘 **기본값**). 게임 문자열이 다르면 `GetSampleText`를 override하되, sample은 해당 role의 **추출 charset** 안에 둔다.
 
 ## 레포 문서

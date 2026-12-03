@@ -1,0 +1,25 @@
+{
+    "name": "TmpFontPipeline.Project.Tests",
+    "rootNamespace": "TmpFontPipeline.Tests",
+    "references": [
+        "TmpFontPipeline.Runtime",
+        "TmpFontPipeline.Editor",
+        "Unity.TextMeshPro"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "UNITY_INCLUDE_TESTS"
+    ],
+    "versionDefines": [],
+    "noEngineReferences": false,
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

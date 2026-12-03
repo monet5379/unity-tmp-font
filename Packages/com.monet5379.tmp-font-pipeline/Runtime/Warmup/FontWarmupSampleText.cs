@@ -24,8 +24,15 @@ namespace TmpFontPipeline
         public const string DialogueItalian = "Benvenuto, avventuriero.";
         public const string DialogueSpanish = "Bienvenido, aventurero.";
 
+        public const string Number = "1,234.5+67-8x";
+
         public static string GetForLanguage(string languageId, FontUsageRole role)
         {
+            if (role == FontUsageRole.Number)
+            {
+                return Number;
+            }
+
             if (string.IsNullOrEmpty(languageId))
             {
                 return role == FontUsageRole.Dialogue ? DialogueEnglish : English;

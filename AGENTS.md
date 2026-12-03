@@ -26,8 +26,8 @@ unity-tmp-font/
 ├── README.md
 ├── docs/images · docs/diagrams/              ← README 그림과 Mermaid 원본
 ├── Packages/manifest.json                    ← file: 로컬 패키지
-├── Packages/com.monet5379.tmp-font-pipeline/ ← UPM (Runtime · Editor · Samples~/Demo · Samples~/DemoWithFonts)
-├── Assets/Project/                           ← Demo 스크립트·Apply 프로필·Generated·EditorPrefs 시드 (비설치)
+├── Packages/com.monet5379.tmp-font-pipeline/ ← UPM (Runtime · Editor · Tests/Editor · Samples~/Demo · Samples~/DemoWithFonts)
+├── Assets/Project/                           ← Demo 스크립트·Apply 프로필·Generated·EditorPrefs 시드·Tests/Editor(Apply 통합) (비설치)
 ├── Assets/Scenes/                              ← SampleScene
 ├── Assets/Addressables/                        ← JSON·Static 폰트
 └── Assets/TextMesh Pro/                      ← 개발 프로젝트 TMP Essentials (패키지 아님)
@@ -47,7 +47,7 @@ unity-tmp-font/
 ## 이 repo만의 메모
 
 - 네임스페이스: `TmpFontPipeline` · Demo `TmpFontPipeline.Demo` (놀이터 스크립트)
-- asmdef: `TmpFontPipeline.Runtime` / `TmpFontPipeline.Editor` (패키지) · `TmpFontPipeline.Sample.Demo` / `TmpFontPipeline.Sample.DemoWithFonts` (+ `.Editor`) · `TmpFontPipeline.Demo` · `TmpFontPipeline.Project.Editor`
+- asmdef: `TmpFontPipeline.Runtime` / `TmpFontPipeline.Editor` (패키지) · `TmpFontPipeline.Sample.Demo` / `TmpFontPipeline.Sample.DemoWithFonts` (+ `.Editor`) · `TmpFontPipeline.Demo` · `TmpFontPipeline.Project.Editor` · 테스트 `TmpFontPipeline.Editor.Tests`(패키지) · `TmpFontPipeline.Project.Tests`(개발 repo)
 - 의존: `com.unity.ugui` (Unity 6 TMP) · Editor Newtonsoft (`com.unity.nuget.newtonsoft-json`)
 - 패키지 코드는 Demo 전용 `Assets/...` 경로를 가정하지 않음. Extract JSON/출력 폴더는 EditorPrefs · Apply Active Profile은 사용자 지정 경로만.
 - Editor `[MenuItem]` 정본: **Tools → TMP Font Pipeline → …**. ScriptableObject `[CreateAssetMenu]`: **Assets → Create → TMP 폰트 파이프라인 → …**.

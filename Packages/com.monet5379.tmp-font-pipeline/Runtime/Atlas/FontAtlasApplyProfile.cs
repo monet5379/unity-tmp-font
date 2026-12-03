@@ -11,8 +11,20 @@ namespace TmpFontPipeline
         [SerializeField] private string _generatedFolder = string.Empty;
         [SerializeField] private FontAtlasApplyEntry[] _entries = Array.Empty<FontAtlasApplyEntry>();
 
+        [Tooltip("숫자 역할 엔트리를 구울 고정 글자 세트. Generated txt 대신 이 값을 쓴다.")]
+        [SerializeField] private string _numberCharacters = DefaultNumberCharacters;
+
+        public const string DefaultNumberCharacters = "0123456789+-x,.%";
+
         public string GeneratedFolder => _generatedFolder;
         public IReadOnlyList<FontAtlasApplyEntry> Entries => _entries;
+        public string NumberCharacters => _numberCharacters ?? string.Empty;
+
+        /// <summary>숫자 역할은 JSON 추출 txt가 아니라 <see cref="NumberCharacters"/>로 굽는다.</summary>
+        public static bool UsesFixedCharacters(FontAtlasApplyEntry entry)
+        {
+            return entry != null && entry.Role == FontUsageRole.Number;
+        }
 
         public string GetResolvedPath(FontAtlasApplyEntry entry)
         {

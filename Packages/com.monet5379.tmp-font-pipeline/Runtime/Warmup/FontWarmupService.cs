@@ -165,7 +165,7 @@ namespace TmpFontPipeline
 
         private List<FontWarmupEntry> CollectUnwarmedWarmupEntries(string languageId, IFontWarmupTarget target)
         {
-            var entries = new List<FontWarmupEntry>(2);
+            var entries = new List<FontWarmupEntry>(3);
             if (target == null || string.IsNullOrEmpty(languageId))
             {
                 return entries;
@@ -173,6 +173,7 @@ namespace TmpFontPipeline
 
             TryAddUnwarmedEntry(entries, target.GetFontForWarmup(languageId, FontUsageRole.Ui), FontUsageRole.Ui);
             TryAddUnwarmedEntry(entries, target.GetFontForWarmup(languageId, FontUsageRole.Dialogue), FontUsageRole.Dialogue);
+            TryAddUnwarmedEntry(entries, target.GetFontForWarmup(languageId, FontUsageRole.Number), FontUsageRole.Number);
             return entries;
         }
 

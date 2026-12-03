@@ -27,7 +27,12 @@ namespace TmpFontPipeline
                     continue;
                 }
 
-                return role == FontUsageRole.Dialogue ? group.DialogueFont : group.UiFont;
+                return role switch
+                {
+                    FontUsageRole.Dialogue => group.DialogueFont,
+                    FontUsageRole.Number => group.NumberFont,
+                    _ => group.UiFont,
+                };
             }
 
             return null;
@@ -35,9 +40,10 @@ namespace TmpFontPipeline
 
         public IReadOnlyList<TMP_FontAsset> GetFontsForWarmup(string languageId)
         {
-            var fonts = new List<TMP_FontAsset>(2);
+            var fonts = new List<TMP_FontAsset>(3);
             AddUniqueFont(fonts, GetFont(languageId, FontUsageRole.Ui));
             AddUniqueFont(fonts, GetFont(languageId, FontUsageRole.Dialogue));
+            AddUniqueFont(fonts, GetFont(languageId, FontUsageRole.Number));
             return fonts;
         }
 
@@ -58,5 +64,8 @@ namespace TmpFontPipeline
         public string LanguageId;
         public TMP_FontAsset UiFont;
         public TMP_FontAsset DialogueFont;
+
+        /// <summary>숫자 전용 SDF. 여러 언어가 같은 에셋을 가리켜도 된다.</summary>
+        public TMP_FontAsset NumberFont;
     }
 }
