@@ -111,6 +111,13 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
    - 대상의 Font Weights 700에 연결된 Bold 에셋도 같은 글자 세트로 이어서 굽는다.
 3. 대상 Font Asset의 Atlas Population Mode = **Static** 확인.
 
+**카탈로그** 탭은 `FontRoleCatalog`를 Apply 프로필과 SDF 단위로 대조한다(읽기 전용). 카탈로그는 저장한 경로를 쓰고, 없으면 프로젝트에 하나뿐인 카탈로그를 쓴다.
+
+- 언어 × 역할(UI·대화·숫자) 표 — 칸마다 ✓ 구움 · ○ 꺼진 엔트리만 · ✗ 엔트리 없음 · D Dynamic. 칸을 누르면 에셋을 ping한다. 고칠 때는 인스펙터에서 고친다.
+- **굽지 않는 SDF** — 카탈로그에 있는데 켜진 엔트리(또는 그 엔트리의 Bold 웨이트)가 없다. 런타임에 글자가 빠질 수 있다.
+- **카탈로그에 없는 SDF** — 프로필 엔트리에 있는데 카탈로그 어디에도 없다.
+- **비어 있는 칸** — 그 언어·역할은 `GetFont`가 null을 돌려준다.
+
 **도움말** 탭은 추출 → 적용 단계 요약만 보여 준다. UPM **Demo (Noto + Baked Atlas)** Import 후에는 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**을 쓴다.
 
 **이 repo — Apply·Catalog (버전 관리)** — `Assets/Project/Content/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog`. Active Profile·Extract 폴더는 `ProjectExtractPathDefaults`가 첫 Editor 로드 시 EditorPrefs에 넣는다.
@@ -123,6 +130,7 @@ Demo 매핑 (유럽어 통합 `Font_European` 패턴):
 | Korean / JP / SC / TC | Dialogue | `…/NotoSans*-Regular SDF` |
 | **European** (EN~ES 공통) | Ui | `Addressables/Font/EN/NotoSans-Medium SDF` |
 | **European** | Dialogue | `Addressables/Font/EN/NotoSans-Regular SDF` |
+| Korean (켜짐) · 나머지 (꺼짐) | Number | `Addressables/Font/NotoSans-Bold SDF` (언어 공통, 512) |
 
 `FontRoleCatalog` — EN·FR·DE·IT·ES languageId는 **동일** Ui/Dialogue SDF 참조 (런타임 언어 전환만 바뀜).
 

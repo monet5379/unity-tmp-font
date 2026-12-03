@@ -6,6 +6,7 @@
 
 ### Added
 
+- 창 **카탈로그** 탭 — `FontRoleCatalog`와 Apply 프로필을 SDF 단위로 대조한다(읽기 전용). `FontRoleCatalogCheck` · `FontRoleCatalogReport` · `FontAtlasApplySettings.ActiveCatalogPath` · `LoadActiveCatalog`
 - `FontAtlasApplyProfile` 숫자 아틀라스 크기(`NumberAtlasSize`, 기본 512, 2의 거듭제곱 64~4096) · `GetAtlasSize` · `NormalizeAtlasSize`
 
 ### Changed

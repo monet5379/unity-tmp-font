@@ -9,7 +9,7 @@ namespace TmpFontPipeline.Editor
 {
     public sealed class TmpFontPipelineWindow : EditorWindow
     {
-        private static readonly string[] TabLabels = { "추출", "적용", "도움말" };
+        private static readonly string[] TabLabels = { "추출", "적용", "카탈로그", "도움말" };
 
         private Vector2 _scroll;
         private int _selectedTab;
@@ -18,6 +18,7 @@ namespace TmpFontPipeline.Editor
         private string _outputPath;
         private FontAtlasApplyProfile _profile;
         private SerializedObject _serializedProfile;
+        private FontRoleCatalog _catalog;
         private string _lastActionMessage = string.Empty;
         private MessageType _lastActionMessageType = MessageType.Info;
 
@@ -32,6 +33,7 @@ namespace TmpFontPipeline.Editor
             _jsonSearchPath = ExtractPathSettings.JsonSearchPath;
             _outputPath = ExtractPathSettings.OutputPath;
             BindProfile(FontAtlasApplySettings.LoadActiveProfile());
+            _catalog = FontAtlasApplySettings.LoadActiveCatalog();
         }
 
         private void OnGUI()
@@ -47,6 +49,9 @@ namespace TmpFontPipeline.Editor
                     break;
                 case 1:
                     DrawApplySection();
+                    break;
+                case 2:
+                    DrawCatalogSection();
                     break;
                 default:
                     DrawHelpSection();
@@ -356,14 +361,152 @@ namespace TmpFontPipeline.Editor
             EditorGUILayout.HelpBox(body.ToString(), MessageType.Warning);
         }
 
+        private void DrawCatalogSection()
+        {
+            FontRoleCatalog nextCatalog = (FontRoleCatalog)EditorGUILayout.ObjectField(
+                "폰트 역할 카탈로그",
+                _catalog,
+                typeof(FontRoleCatalog),
+                false);
+            if (nextCatalog != _catalog)
+            {
+                _catalog = nextCatalog;
+                FontAtlasApplySettings.ActiveCatalogPath = _catalog != null ? AssetDatabase.GetAssetPath(_catalog) : string.Empty;
+            }
+
+            using (new EditorGUI.DisabledScope(true))
+            {
+                EditorGUILayout.ObjectField("Apply 프로필 (적용 탭)", _profile, typeof(FontAtlasApplyProfile), false);
+            }
+
+            if (_catalog == null)
+            {
+                EditorGUILayout.HelpBox("폰트 역할 카탈로그 에셋을 지정하세요.", MessageType.Warning);
+                return;
+            }
+
+            if (_profile == null)
+            {
+                EditorGUILayout.HelpBox(
+                    "Apply 프로필이 없어 굽기 여부를 판단할 수 없습니다. 적용 탭에서 프로필을 지정하세요.",
+                    MessageType.Warning);
+            }
+
+            FontRoleCatalogReport report = FontRoleCatalogCheck.Check(_catalog, _profile);
+
+            EditorGUILayout.Space(6f);
+            EditorGUILayout.LabelField("언어 × 역할", EditorStyles.boldLabel);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField("언어", GUILayout.Width(56f));
+                for (int r = 0; r < FontRoleCatalogCheck.Roles.Length; r++)
+                {
+                    EditorGUILayout.LabelField(EditorKoDisplayNames.Role(FontRoleCatalogCheck.Roles[r]));
+                }
+            }
+
+            IReadOnlyList<LanguageFontRoleGroup> groups = _catalog.Languages;
+            for (int i = 0; i < groups.Count; i++)
+            {
+                LanguageFontRoleGroup group = groups[i];
+                if (group == null)
+                {
+                    continue;
+                }
+
+                using (new EditorGUILayout.HorizontalScope())
+                {
+                    EditorGUILayout.LabelField(group.LanguageId, GUILayout.Width(56f));
+                    for (int r = 0; r < FontRoleCatalogCheck.Roles.Length; r++)
+                    {
+                        DrawCatalogCell(FontRoleCatalogCheck.GetFont(group, FontRoleCatalogCheck.Roles[r]), report);
+                    }
+                }
+            }
+
+            EditorGUILayout.LabelField(
+                "✓ 구움 · ○ 꺼진 엔트리만 · ✗ 엔트리 없음 · D Dynamic · 칸을 누르면 에셋을 찾는다",
+                EditorStyles.miniLabel);
+
+            EditorGUILayout.Space(6f);
+            if (!report.HasIssues)
+            {
+                EditorGUILayout.HelpBox("카탈로그와 Apply 프로필이 맞습니다.", MessageType.Info);
+                return;
+            }
+
+            DrawFontList(
+                "카탈로그에 있지만 굽지 않는 SDF (런타임에 글자가 빠질 수 있다):",
+                report.NotBakedFonts,
+                MessageType.Warning);
+            DrawFontList(
+                "프로필에서 굽지만 카탈로그에 없는 SDF (어느 텍스트에도 쓰이지 않는다):",
+                report.UnusedProfileFonts,
+                MessageType.Warning);
+
+            if (report.EmptySlots.Count > 0)
+            {
+                var body = new StringBuilder();
+                _ = body.AppendLine("비어 있는 칸 (그 역할은 null이 된다):");
+                for (int i = 0; i < report.EmptySlots.Count; i++)
+                {
+                    CatalogEmptySlot slot = report.EmptySlots[i];
+                    _ = body.AppendLine($"• {slot.LanguageId} / {EditorKoDisplayNames.Role(slot.Role)}");
+                }
+
+                EditorGUILayout.HelpBox(body.ToString(), MessageType.Warning);
+            }
+        }
+
+        private static void DrawCatalogCell(TMPro.TMP_FontAsset font, FontRoleCatalogReport report)
+        {
+            if (font == null)
+            {
+                EditorGUILayout.LabelField("(비어 있음)");
+                return;
+            }
+
+            string mark = report.TryGetState(font, out CatalogFontBakeState state)
+                ? state switch
+                {
+                    CatalogFontBakeState.Baked => "✓",
+                    CatalogFontBakeState.DisabledEntryOnly => "○",
+                    CatalogFontBakeState.Dynamic => "D",
+                    _ => "✗",
+                }
+                : "?";
+            if (GUILayout.Button($"{mark} {font.name}", EditorStyles.objectField))
+            {
+                EditorGUIUtility.PingObject(font);
+            }
+        }
+
+        private static void DrawFontList(string title, IReadOnlyList<TMPro.TMP_FontAsset> fonts, MessageType type)
+        {
+            if (fonts.Count == 0)
+            {
+                return;
+            }
+
+            EditorGUILayout.HelpBox(title, type);
+            for (int i = 0; i < fonts.Count; i++)
+            {
+                if (GUILayout.Button(fonts[i].name, EditorStyles.objectField))
+                {
+                    EditorGUIUtility.PingObject(fonts[i]);
+                }
+            }
+        }
+
         private void DrawHelpSection()
         {
             EditorGUILayout.HelpBox(
                 "1. 추출 탭에서 JSON 폴더·출력 폴더를 지정하세요 (경로는 EditorPrefs에 저장).\n" +
                 "2. String*.json에서 고유 문자를 추출해 unique_chars_*.txt를 만듭니다 (유럽어 추출: 기본 언어별, 공용 SDF는 유럽어 통합).\n" +
-                "3. Apply 프로필을 지정하고 엔트리를 켠 뒤 Static TMP 폰트에 적용합니다 (아틀라스 2048).\n" +
+                "3. Apply 프로필을 지정하고 엔트리를 켠 뒤 Static TMP 폰트에 적용합니다 (아틀라스 2048, 숫자 역할은 프로필의 숫자 아틀라스 크기).\n" +
                 "유럽어 통합: Apply 엔트리에 FontAtlasBucket.European을 쓰세요 (같은 txt → 여러 폰트 OK).\n" +
                 "같은 TMP_FontAsset을 가리키는 중복 Enabled 엔트리는 경고합니다 (Apply 탭 + Console).\n" +
+                "4. 카탈로그 탭에서 카탈로그가 가리키는 SDF가 프로필에서 구워지는지 대조합니다 (읽기 전용).\n" +
                 "상세 로그는 Console에 출력됩니다.",
                 MessageType.None);
         }
