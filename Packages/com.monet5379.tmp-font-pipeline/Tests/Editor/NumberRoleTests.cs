@@ -112,6 +112,38 @@ namespace TmpFontPipeline.Tests
         }
 
         [Test]
+        public void GetAtlasSize_ByRole_UsesNumberAtlasSizeOnlyForNumber()
+        {
+            var number = new FontAtlasApplyEntry { Bucket = FontAtlasBucket.Korean, Role = FontUsageRole.Number };
+            var ui = new FontAtlasApplyEntry { Bucket = FontAtlasBucket.Korean, Role = FontUsageRole.Ui };
+            var dialogue = new FontAtlasApplyEntry { Bucket = FontAtlasBucket.Korean, Role = FontUsageRole.Dialogue };
+
+            Assert.That(_profile.GetAtlasSize(number), Is.EqualTo(FontAtlasApplyProfile.DefaultNumberAtlasSize));
+            Assert.That(_profile.GetAtlasSize(ui), Is.EqualTo(FontAtlasApplyProfile.DefaultAtlasSize));
+            Assert.That(_profile.GetAtlasSize(dialogue), Is.EqualTo(FontAtlasApplyProfile.DefaultAtlasSize));
+        }
+
+        [Test]
+        public void GetAtlasSize_ForNumber_FollowsProfileValue()
+        {
+            SetNumberAtlasSize(1024);
+            var entry = new FontAtlasApplyEntry { Bucket = FontAtlasBucket.Korean, Role = FontUsageRole.Number };
+
+            Assert.That(_profile.GetAtlasSize(entry), Is.EqualTo(1024));
+        }
+
+        [TestCase(0, 512)]
+        [TestCase(-1, 512)]
+        [TestCase(500, 512)]
+        [TestCase(1000, 1024)]
+        [TestCase(3, 64)]
+        [TestCase(10000, 4096)]
+        public void NormalizeAtlasSize_SnapsToClampedPowerOfTwo(int size, int expected)
+        {
+            Assert.That(FontAtlasApplyProfile.NormalizeAtlasSize(size), Is.EqualTo(expected));
+        }
+
+        [Test]
         public void GetBoldTypeface_ReturnsWeight700Asset()
         {
             SetBoldTypeface(_uiFont, _numberFont);
@@ -146,6 +178,13 @@ namespace TmpFontPipeline.Tests
         {
             var serialized = new SerializedObject(_profile);
             serialized.FindProperty("_numberCharacters").stringValue = chars;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private void SetNumberAtlasSize(int size)
+        {
+            var serialized = new SerializedObject(_profile);
+            serialized.FindProperty("_numberAtlasSize").intValue = size;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 

@@ -44,7 +44,7 @@ https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp
 > [!NOTE]
 > **이 repo에서 확인 (선택)**
 >
-> - **개발용 repo:** `Assets/Project` · `Assets/Scenes` 놀이터 + `Assets/Addressables/JSON` · `Assets/Project/Font/Generated` · 버전 관리된 `FontAtlasApplyProfile` · `FontRoleCatalog`. Package Manager UPM 샘플 **Import는 하지 않는다** (Addressables JSON과 겹치면 Extract 입력이 헷갈린다). 소비 프로젝트는 [패키지 README — Samples](Packages/com.monet5379.tmp-font-pipeline/README.md#samples) — **Demo (JSON + Warmup)** 또는 **Demo (Noto + Baked Atlas)**.
+> - **개발용 repo:** `Assets/Project` · `Assets/Scenes` 놀이터 + `Assets/Addressables/JSON` · `Assets/Project/Content/Font/Generated` · 버전 관리된 `FontAtlasApplyProfile` · `FontRoleCatalog`. Package Manager UPM 샘플 **Import는 하지 않는다** (Addressables JSON과 겹치면 Extract 입력이 헷갈린다). 소비 프로젝트는 [패키지 README — Samples](Packages/com.monet5379.tmp-font-pipeline/README.md#samples) — **Demo (JSON + Warmup)** 또는 **Demo (Noto + Baked Atlas)**.
 > - Unity로 **repo 루트**를 연다 → `Assets/Scenes/SampleScene` Play → 국기 버튼·key picker로 warmup·라벨을 확인한다.
 > - Demo 스크립트·씬·프로필 에셋은 **패키지·설치 대상이 아니다.** Extract·Apply Active 경로는 `Assets/Project/Editor/ProjectExtractPathDefaults`가 EditorPrefs에 시드한다. 런타임 Demo asmdef(`Assets/Project/Scripts/TmpFontPipeline.Demo.asmdef`)는 **`TmpFontPipeline.Runtime`** (`Packages/.../Runtime/TmpFontPipeline.Runtime.asmdef`)을 참조한다.
 > - Extract JSON/출력 폴더·Apply Active Profile은 창·`EditorPrefs`·프로필 에셋으로 **직접 지정**한다. 패키지에 Demo 기본 경로는 없다.
@@ -59,7 +59,7 @@ https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp
 - 추출 전 sanitize로 TMP 태그·placeholder·토큰을 제거한다 — JSON 원문을 그대로 아틀라스에 넣지 않는다. **런타임 표시**(Demo `DemoStringTable`)는 JSON 필드를 그대로 읽는다 — 화면용 문장은 JSON에 완성형으로 둔다(런타임 `[token]` 치환 없음).
 - UI·Dialogue 버킷을 분리해, 대화 전용 CJK가 UI 폰트 atlas를 불필요하게 키우지 않는다.
 - **Font usage role:** `Ui` = 인게임 공용(Demo Medium), `Dialogue` = 대화(Regular), `Number` = 숫자 전용. weight enum이 아니라 어떤 Static asset에 어떤 글자 세트를 넣을지 구분한다. int 직렬화(`Ui=0`·`Dialogue=1`·`Number=2`)라 값을 바꾸지 않는다.
-- **숫자 역할은 고정 세트로 굽는다.** JSON 추출 txt가 아니라 Apply 프로필의 **숫자 고정 세트**(기본 `0123456789+-x,.%`)를 쓴다. 단위 접미사 등은 소비 프로젝트가 프로필에서 늘린다. 숫자 SDF는 언어별로 지정하되 여러 언어가 같은 SDF를 써도 된다. 이때 Apply 엔트리는 SDF당 하나만 둔다.
+- **숫자 역할은 고정 세트로 굽는다.** JSON 추출 txt가 아니라 Apply 프로필의 **숫자 고정 세트**(기본 `0123456789+-x,.%`)를 쓴다. 단위 접미사 등은 소비 프로젝트가 프로필에서 늘린다. 숫자 SDF는 언어별로 지정하되 여러 언어가 같은 SDF를 써도 된다. 이때 Apply 엔트리는 SDF당 하나만 둔다. 아틀라스 크기도 프로필의 **숫자 아틀라스**(기본 512)로 정한다. 다른 역할은 2048이다.
 - **Bold는 Font Weights 700으로 굽는다.** Apply 대상 에셋의 Font Weights Bold(700) 칸에 Static 에셋이 연결돼 있으면, 같은 글자 세트로 그 에셋도 굽는다. 연결이 없거나 Static이 아니면 기존처럼 대상만 굽는다.
 - **패키지 기본:** 유럽어 Extract는 **언어별** (`unique_chars_English.txt` 등). **이 repo:** Extract **유럽어 통합(MergedEuropean)** + EN~ES는 `Assets/Addressables/Font/EN` 공용 SDF · Apply `FontAtlasBucket.European` (Ui/Dialogue 역할별 txt 2개).
 - **선택(소비 프로젝트):** PerLanguage 모드면 Ui/Dialogue마다 언어별 txt · Apply는 `English` … `Spanish` bucket.
@@ -83,10 +83,10 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 
 **Tools → TMP Font Pipeline → 창 열기** → **추출** 탭.
 
-1. **JSON 폴더** · **출력 폴더** 지정 (값은 `EditorPrefs`에 저장. 이 repo는 최초 실행 시 `Assets/Project/Editor/ProjectExtractPathDefaults`가 JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Font/Generated`로 시드).
+1. **JSON 폴더** · **출력 폴더** 지정 (값은 `EditorPrefs`에 저장. 이 repo는 최초 실행 시 `Assets/Project/Editor/ProjectExtractPathDefaults`가 JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Content/Font/Generated`로 시드).
 2. 파서(`JsonUtility` 기본, 불규칙 JSON은 `Newtonsoft`) · **유럽어 추출** — **이 repo 기본 `유럽어 통합`** (`ProjectExtractPathDefaults`).
 3. **고유 문자 추출**. `String*.json` 수정 후에는 **추출을 다시** 실행해 Generated txt와 맞춘다.
-   - **이 repo 예:** JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Font/Generated` (`unique_chars_*.txt`)
+   - **이 repo 예:** JSON `Assets/Addressables/JSON`, 출력 `Assets/Project/Content/Font/Generated` (`unique_chars_*.txt`)
 
 | 출력 | 소스 |
 |------|------|
@@ -102,18 +102,26 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 
 같은 창 → **적용** 탭.
 
-1. **Apply 프로필** 지정 (이 repo: `ProjectExtractPathDefaults`가 Active Profile을 `Assets/Project/Font/FontAtlasApplyProfile`로 시드), 엔트리 **켜** 토글(또는 **전체 켜기** / **전체 끄기**).
+1. **Apply 프로필** 지정 (이 repo: `ProjectExtractPathDefaults`가 Active Profile을 `Assets/Project/Content/Font/FontAtlasApplyProfile`로 시드), 엔트리 **켜** 토글(또는 **전체 켜기** / **전체 끄기**).
 2. **Generated 문자 적용**.
+   - 추출 탭의 **유럽어 모드**와 켜진 엔트리 버킷이 어긋나면(통합 모드에 `English`~`Spanish`, 언어별 모드에 `European`) 적용 탭·Console에 경고한다. 추출은 다른 모드의 txt를 지우지 않으므로, 그대로 두면 Apply가 실패하거나 남은 옛 txt로 굽는다.
    - Enabled 항목 중 **동일 `TMP_FontAsset`이 두 번 이상**이면 Console·Apply 탭에 경고한다 (실수 방지). `MergedEuropean`처럼 **서로 다른 폰트**에 같은 txt를 bake하는 구성은 Bucket만 같고 폰트가 다르면 경고하지 않는다.
    - **Ping**은 Project 창에서 프로필 에셋을 하이라이트한다.
-   - Apply 시 대상 atlas 크기를 `2048x2048`로 맞춘 뒤 bake한다.
+   - Apply 시 대상 atlas 크기를 `2048x2048`로 맞춘 뒤 bake한다. **숫자** 역할은 프로필의 **숫자 아틀라스** 크기(기본 `512`, 2의 거듭제곱 64~4096)로 맞춘다.
    - **숫자** 역할 엔트리는 Generated txt 대신 프로필의 숫자 고정 세트로 굽는다(표의 Txt 칸 `고정`).
    - 대상의 Font Weights 700에 연결된 Bold 에셋도 같은 글자 세트로 이어서 굽는다.
 3. 대상 Font Asset의 Atlas Population Mode = **Static** 확인.
 
+**카탈로그** 탭은 `FontRoleCatalog`를 Apply 프로필과 SDF 단위로 대조한다(읽기 전용). 카탈로그는 저장한 경로를 쓰고, 없으면 프로젝트에 하나뿐인 카탈로그를 쓴다.
+
+- 언어 × 역할(UI·대화·숫자) 표 — 칸마다 ✓ 구움 · ○ 꺼진 엔트리만 · ✗ 엔트리 없음 · D Dynamic. 칸을 누르면 에셋을 ping한다. 고칠 때는 인스펙터에서 고친다.
+- **굽지 않는 SDF** — 카탈로그에 있는데 켜진 엔트리(또는 그 엔트리의 Bold 웨이트)가 없다. 런타임에 글자가 빠질 수 있다.
+- **카탈로그에 없는 SDF** — 프로필 엔트리에 있는데 카탈로그 어디에도 없다.
+- **비어 있는 칸** — 그 언어·역할은 `GetFont`가 null을 돌려준다.
+
 **도움말** 탭은 추출 → 적용 단계 요약만 보여 준다. UPM **Demo (Noto + Baked Atlas)** Import 후에는 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결**을 쓴다.
 
-**이 repo — Apply·Catalog (버전 관리)** — `Assets/Project/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog`. Active Profile·Extract 폴더는 `ProjectExtractPathDefaults`가 첫 Editor 로드 시 EditorPrefs에 넣는다.
+**이 repo — Apply·Catalog (버전 관리)** — `Assets/Project/Content/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog`. Active Profile·Extract 폴더는 `ProjectExtractPathDefaults`가 첫 Editor 로드 시 EditorPrefs에 넣는다.
 
 Demo 매핑 (유럽어 통합 `Font_European` 패턴):
 
@@ -123,6 +131,7 @@ Demo 매핑 (유럽어 통합 `Font_European` 패턴):
 | Korean / JP / SC / TC | Dialogue | `…/NotoSans*-Regular SDF` |
 | **European** (EN~ES 공통) | Ui | `Addressables/Font/EN/NotoSans-Medium SDF` |
 | **European** | Dialogue | `Addressables/Font/EN/NotoSans-Regular SDF` |
+| Korean (켜짐) · 나머지 (꺼짐) | Number | `Addressables/Font/NotoSans-Bold SDF` (언어 공통, 512) |
 
 `FontRoleCatalog` — EN·FR·DE·IT·ES languageId는 **동일** Ui/Dialogue SDF 참조 (런타임 언어 전환만 바뀜).
 
@@ -165,7 +174,7 @@ public sealed class MyFontWarmupTarget : IFontWarmupTarget
 
 놀이터 전용이다. 출시용 로컬라이즈·Font Asset 템플릿이 아니다.
 
-1. **Extract** 후 **Apply** — Static SDF가 `Assets/Project/Font/Generated/`와 일치하는지 확인 (프로필·Catalog는 repo에 있음).
+1. **Extract** 후 **Apply** — Static SDF가 `Assets/Project/Content/Font/Generated/`와 일치하는지 확인 (프로필·Catalog는 repo에 있음).
 2. **`Assets/Scenes/SampleScene.unity`** 열고 Play.
 
 | 오브젝트 | 스크립트 | 역할 |

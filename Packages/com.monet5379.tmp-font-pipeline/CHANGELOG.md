@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+### Added
+
+- 창 **카탈로그** 탭 — `FontRoleCatalog`와 Apply 프로필을 SDF 단위로 대조한다(읽기 전용). `FontRoleCatalogCheck` · `FontRoleCatalogReport` · `FontAtlasApplySettings.ActiveCatalogPath` · `LoadActiveCatalog`
+- Apply — 추출 유럽어 모드와 켜진 엔트리 버킷이 어긋나면(통합 모드에 `English`~`Spanish`, 언어별 모드에 `European`) 적용 탭·Console에 경고한다. `FontAtlasApplyBucketWarnings`
+- `FontAtlasApplyProfile` 숫자 아틀라스 크기(`NumberAtlasSize`, 기본 512, 2의 거듭제곱 64~4096) · `GetAtlasSize` · `NormalizeAtlasSize`
+
+### Changed
+
+- Apply — 숫자 역할 엔트리(Bold 웨이트 포함)는 2048 대신 프로필의 숫자 아틀라스 크기로 굽는다. 숫자 아틀라스에 글자가 다 들어가지 않으면 크기를 늘리라는 경고를 낸다
+- 창 Apply 구역에 숫자 아틀라스 크기를 표시한다
+
 ## [0.3.0] - 2026-12-03
 
 ### Added

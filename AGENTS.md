@@ -59,7 +59,7 @@ unity-tmp-font/
 | Extract 버킷 · sanitize · mandatory glyph · European mode | `Editor/Extract/` · `Editor/Extract/Json/` · README 출력 표 |
 | Apply bake 규칙 · Apply SO · 파일명 계약 | `Runtime/Atlas/` · `Editor/Apply/` · `Editor/UI/` Apply 탭 |
 | Warmup 스케줄 | `Runtime/Warmup/` · `FontWarmupService` · `IFontWarmupTarget` |
-| Demo (이 repo) | `Assets/Project/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog` · `Assets/Project/Editor/ProjectExtractPathDefaults` |
+| Demo (이 repo) | `Assets/Project/Content/Font/FontAtlasApplyProfile` · `Assets/Addressables/Scriptable/FontRoleCatalog` · `Assets/Project/Editor/ProjectExtractPathDefaults` |
 | Samples | `Samples~/Demo` · `Samples~/DemoWithFonts` · 시드 `Samples~/DemoWithFonts/Editor/SampleDemoWithFontsBootstrap` |
 
 - Mandatory glyph(`FontAtlasMandatoryCharacters`, `_`만)는 Ui Extract txt와 Apply bake에 넣고, Dialogue Extract txt에는 넣지 않는다.
