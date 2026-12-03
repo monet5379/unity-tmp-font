@@ -22,6 +22,10 @@ MonoBehaviour:
     Role: 1
     FontAsset: {fileID: 11400000, guid: ecc55e1dfd6205a41a319fe442fc806c, type: 2}
     Enabled: 1
+  - Bucket: 0
+    Role: 2
+    FontAsset: {fileID: 11400000, guid: 378340f891716d640ac3fb1842b5c6a2, type: 2}
+    Enabled: 1
   - Bucket: 3
     Role: 0
     FontAsset: {fileID: 11400000, guid: 40123500ce12d8c4b8663163b8961184, type: 2}
@@ -30,6 +34,10 @@ MonoBehaviour:
     Role: 1
     FontAsset: {fileID: 11400000, guid: fb46e416aba07cd45be16bdb29bff3c7, type: 2}
     Enabled: 1
+  - Bucket: 3
+    Role: 2
+    FontAsset: {fileID: 11400000, guid: 378340f891716d640ac3fb1842b5c6a2, type: 2}
+    Enabled: 0
   - Bucket: 1
     Role: 0
     FontAsset: {fileID: 11400000, guid: d910dd0aa0fdcf7439d9dacfb428911e, type: 2}
@@ -38,6 +46,10 @@ MonoBehaviour:
     Role: 1
     FontAsset: {fileID: 11400000, guid: 9f0db502811c2d34e9da15a452cbdd18, type: 2}
     Enabled: 1
+  - Bucket: 1
+    Role: 2
+    FontAsset: {fileID: 11400000, guid: 378340f891716d640ac3fb1842b5c6a2, type: 2}
+    Enabled: 0
   - Bucket: 2
     Role: 0
     FontAsset: {fileID: 11400000, guid: 753d0b19b662e4e49913ae6d586935e2, type: 2}
@@ -46,6 +58,10 @@ MonoBehaviour:
     Role: 1
     FontAsset: {fileID: 11400000, guid: 0974c481de71d5c4385dd2015656d394, type: 2}
     Enabled: 1
+  - Bucket: 2
+    Role: 2
+    FontAsset: {fileID: 11400000, guid: 378340f891716d640ac3fb1842b5c6a2, type: 2}
+    Enabled: 0
   - Bucket: 9
     Role: 0
     FontAsset: {fileID: 11400000, guid: 18a67edda18d76644b21e37c817f9cfa, type: 2}
@@ -54,3 +70,21 @@ MonoBehaviour:
     Role: 1
     FontAsset: {fileID: 11400000, guid: 08584b2aa1a5c5847b3c860166bb7c20, type: 2}
     Enabled: 1
+  - Bucket: 9
+    Role: 2
+    FontAsset: {fileID: 11400000, guid: 378340f891716d640ac3fb1842b5c6a2, type: 2}
+    Enabled: 0
+  - Bucket: 4
+    Role: 0
+    FontAsset: {fileID: 11400000, guid: 08584b2aa1a5c5847b3c860166bb7c20, type: 2}
+    Enabled: 1
+  - Bucket: 4
+    Role: 1
+    FontAsset: {fileID: 11400000, guid: 18a67edda18d76644b21e37c817f9cfa, type: 2}
+    Enabled: 1
+  - Bucket: 4
+    Role: 2
+    FontAsset: {fileID: 11400000, guid: 378340f891716d640ac3fb1842b5c6a2, type: 2}
+    Enabled: 0
+  _numberCharacters: 0123456789+-x,.%
+  _numberAtlasSize: 512
