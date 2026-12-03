@@ -45,7 +45,7 @@ Package Manager에서 **TMP Font Pipeline** → **Samples**에서 Import한다.
 | 탭 | 역할 |
 | --- | --- |
 | **추출** | **JSON 폴더** · **출력 폴더** (값은 `EditorPrefs`에 저장). 비어 있으면 창에서 직접 지정. `String*.json` → `unique_chars_*.txt` |
-| **적용** | **Apply 프로필** (`FontAtlasApplySettings` Active 경로). 엔트리 **켜** 후 **Generated 문자 적용** (atlas 2048 bake). **숫자** 역할은 프로필의 숫자 고정 세트로 굽고, Font Weights 700에 연결된 Bold 에셋도 같은 글자로 굽는다 |
+| **적용** | **Apply 프로필** (`FontAtlasApplySettings` Active 경로). 엔트리 **켜** 후 **Generated 문자 적용** (atlas 2048 bake, **숫자** 역할은 프로필 **숫자 아틀라스** 크기·기본 512). **숫자** 역할은 프로필의 숫자 고정 세트로 굽고, Font Weights 700에 연결된 Bold 에셋도 같은 글자로 굽는다 |
 | **도움말** | 단계 요약. Noto 샘플 Import 후 **Tools → TMP Font Pipeline → 샘플 → Noto 데모 경로 연결** |
 
 패키지는 `Assets/Demo/...` 같은 고정 Demo 경로를 넣지 않는다. JSON·Generated·프로필 경로는 **소비 프로젝트**가 정한다.

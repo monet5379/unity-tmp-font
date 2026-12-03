@@ -21,7 +21,6 @@ namespace TmpFontPipeline.Editor
         private const int StepRestoreStaticMode = 8;
         private const int StepVerifyResult = 9;
         private const int TotalApplySteps = StepVerifyResult;
-        private const int DefaultAtlasSize = 2048;
         private const int BoldWeightIndex = 7;
 
         private static readonly BindingFlags TmpInstanceNonPublic =
@@ -134,15 +133,16 @@ namespace TmpFontPipeline.Editor
 
             LogApplyStep(context, StepReadGeneratedTxt, "적용 글자 읽기", true, $"{source} ({chars.Length}글자)");
             LogCharacterDiff(entry, entry.FontAsset, chars);
+            int atlasSize = profile.GetAtlasSize(entry);
 
             ApplyEntryResult result =
-                TryBakeWithDynamicAndRestoreStatic(entry, source, context, entry.FontAsset, chars, summary);
+                TryBakeWithDynamicAndRestoreStatic(entry, source, context, entry.FontAsset, chars, atlasSize, summary);
             if (result != ApplyEntryResult.Success)
             {
                 return result;
             }
 
-            return TryBakeBoldTypeface(entry, source, context, chars, summary);
+            return TryBakeBoldTypeface(entry, source, context, chars, atlasSize, summary);
         }
 
         /// <summary>
@@ -209,6 +209,7 @@ namespace TmpFontPipeline.Editor
             string source,
             string context,
             string chars,
+            int atlasSize,
             StringBuilder summary)
         {
             TMP_FontAsset bold = GetBoldTypeface(entry.FontAsset);
@@ -228,7 +229,7 @@ namespace TmpFontPipeline.Editor
             }
 
             LogCharacterDiff(entry, bold, chars);
-            return TryBakeWithDynamicAndRestoreStatic(entry, source, boldContext, bold, chars, summary);
+            return TryBakeWithDynamicAndRestoreStatic(entry, source, boldContext, bold, chars, atlasSize, summary);
         }
 
         private static ApplyEntryResult TryBakeWithDynamicAndRestoreStatic(
@@ -237,6 +238,7 @@ namespace TmpFontPipeline.Editor
             string context,
             TMP_FontAsset fontAsset,
             string chars,
+            int atlasSize,
             StringBuilder summary)
         {
             bool restoredStatic = false;
@@ -270,7 +272,7 @@ namespace TmpFontPipeline.Editor
 
                 LogApplyStep(context, StepSetDynamicMode, "bake용 Dynamic 전환", true, fontAsset.sourceFontFile.name);
 
-                if (!TrySetAtlasSize(fontAsset, DefaultAtlasSize, out string atlasSizeFailDetail))
+                if (!TrySetAtlasSize(fontAsset, atlasSize, out string atlasSizeFailDetail))
                 {
                     return FailEntryStep(entry, summary, context, StepSetDynamicMode, "아틀라스 크기 설정", atlasSizeFailDetail);
                 }
@@ -303,7 +305,7 @@ namespace TmpFontPipeline.Editor
                     return ApplyEntryResult.Failed;
                 }
 
-                LogPartialMissingWarning(context, fontAsset, missing, sourceFont);
+                LogPartialMissingWarning(context, entry, fontAsset, missing, sourceFont);
 
                 int appliedAtlasTextureCount = FlushReadableAtlasTextures(fontAsset);
                 LogApplyStep(
@@ -395,6 +397,7 @@ namespace TmpFontPipeline.Editor
 
         private static void LogPartialMissingWarning(
             string context,
+            FontAtlasApplyEntry entry,
             TMP_FontAsset fontAsset,
             string missing,
             Font sourceFont)
@@ -410,12 +413,25 @@ namespace TmpFontPipeline.Editor
                 $"({BuildMissingAnalysisDetail(missingAnalysis)}, " +
                 $"아틀라스={fontAsset.atlasWidth}x{fontAsset.atlasHeight}, 아틀라스텍스처={fontAsset.atlasTextureCount})");
 
-            if (fontAsset.atlasWidth < DefaultAtlasSize || missingAnalysis.SourceHasGlyphCount <= 0)
+            if (missingAnalysis.SourceHasGlyphCount <= 0)
             {
                 return;
             }
 
             string fontAssetPath = AssetDatabase.GetAssetPath(fontAsset);
+            if (FontAtlasApplyProfile.UsesFixedCharacters(entry))
+            {
+                Debug.LogWarning(
+                    $"{EditorKoDisplayNames.LogPrefix}: {context} — 숫자 아틀라스 {fontAsset.atlasWidth}x{fontAsset.atlasHeight}에 다 들어가지 않습니다. " +
+                    $"Apply 프로필의 숫자 아틀라스 크기를 늘리거나 숫자 고정 세트를 줄이세요. assetPath={fontAssetPath}");
+                return;
+            }
+
+            if (fontAsset.atlasWidth < FontAtlasApplyProfile.DefaultAtlasSize)
+            {
+                return;
+            }
+
             Debug.LogWarning(
                 $"{EditorKoDisplayNames.LogPrefix}: {context} — 아틀라스 {fontAsset.atlasWidth}x{fontAsset.atlasHeight}로도 부족합니다. " +
                 $"소스글리프있음={missingAnalysis.SourceHasGlyphCount}, 누락고유={missingAnalysis.MissingUniqueCount}. " +

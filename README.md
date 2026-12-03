@@ -59,7 +59,7 @@ https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp
 - 추출 전 sanitize로 TMP 태그·placeholder·토큰을 제거한다 — JSON 원문을 그대로 아틀라스에 넣지 않는다. **런타임 표시**(Demo `DemoStringTable`)는 JSON 필드를 그대로 읽는다 — 화면용 문장은 JSON에 완성형으로 둔다(런타임 `[token]` 치환 없음).
 - UI·Dialogue 버킷을 분리해, 대화 전용 CJK가 UI 폰트 atlas를 불필요하게 키우지 않는다.
 - **Font usage role:** `Ui` = 인게임 공용(Demo Medium), `Dialogue` = 대화(Regular), `Number` = 숫자 전용. weight enum이 아니라 어떤 Static asset에 어떤 글자 세트를 넣을지 구분한다. int 직렬화(`Ui=0`·`Dialogue=1`·`Number=2`)라 값을 바꾸지 않는다.
-- **숫자 역할은 고정 세트로 굽는다.** JSON 추출 txt가 아니라 Apply 프로필의 **숫자 고정 세트**(기본 `0123456789+-x,.%`)를 쓴다. 단위 접미사 등은 소비 프로젝트가 프로필에서 늘린다. 숫자 SDF는 언어별로 지정하되 여러 언어가 같은 SDF를 써도 된다. 이때 Apply 엔트리는 SDF당 하나만 둔다.
+- **숫자 역할은 고정 세트로 굽는다.** JSON 추출 txt가 아니라 Apply 프로필의 **숫자 고정 세트**(기본 `0123456789+-x,.%`)를 쓴다. 단위 접미사 등은 소비 프로젝트가 프로필에서 늘린다. 숫자 SDF는 언어별로 지정하되 여러 언어가 같은 SDF를 써도 된다. 이때 Apply 엔트리는 SDF당 하나만 둔다. 아틀라스 크기도 프로필의 **숫자 아틀라스**(기본 512)로 정한다. 다른 역할은 2048이다.
 - **Bold는 Font Weights 700으로 굽는다.** Apply 대상 에셋의 Font Weights Bold(700) 칸에 Static 에셋이 연결돼 있으면, 같은 글자 세트로 그 에셋도 굽는다. 연결이 없거나 Static이 아니면 기존처럼 대상만 굽는다.
 - **패키지 기본:** 유럽어 Extract는 **언어별** (`unique_chars_English.txt` 등). **이 repo:** Extract **유럽어 통합(MergedEuropean)** + EN~ES는 `Assets/Addressables/Font/EN` 공용 SDF · Apply `FontAtlasBucket.European` (Ui/Dialogue 역할별 txt 2개).
 - **선택(소비 프로젝트):** PerLanguage 모드면 Ui/Dialogue마다 언어별 txt · Apply는 `English` … `Spanish` bucket.
@@ -106,7 +106,7 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 2. **Generated 문자 적용**.
    - Enabled 항목 중 **동일 `TMP_FontAsset`이 두 번 이상**이면 Console·Apply 탭에 경고한다 (실수 방지). `MergedEuropean`처럼 **서로 다른 폰트**에 같은 txt를 bake하는 구성은 Bucket만 같고 폰트가 다르면 경고하지 않는다.
    - **Ping**은 Project 창에서 프로필 에셋을 하이라이트한다.
-   - Apply 시 대상 atlas 크기를 `2048x2048`로 맞춘 뒤 bake한다.
+   - Apply 시 대상 atlas 크기를 `2048x2048`로 맞춘 뒤 bake한다. **숫자** 역할은 프로필의 **숫자 아틀라스** 크기(기본 `512`, 2의 거듭제곱 64~4096)로 맞춘다.
    - **숫자** 역할 엔트리는 Generated txt 대신 프로필의 숫자 고정 세트로 굽는다(표의 Txt 칸 `고정`).
    - 대상의 Font Weights 700에 연결된 Bold 에셋도 같은 글자 세트로 이어서 굽는다.
 3. 대상 Font Asset의 Atlas Population Mode = **Static** 확인.

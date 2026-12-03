@@ -205,6 +205,9 @@ namespace TmpFontPipeline.Editor
             {
                 EditorGUILayout.LabelField("Generated 폴더", _profile.GeneratedFolder);
                 EditorGUILayout.LabelField("숫자 고정 세트", _profile.NumberCharacters);
+                EditorGUILayout.LabelField(
+                    "숫자 아틀라스",
+                    $"{_profile.NumberAtlasSize}x{_profile.NumberAtlasSize} (나머지 {FontAtlasApplyProfile.DefaultAtlasSize})");
                 if (string.IsNullOrWhiteSpace(_profile.GeneratedFolder))
                 {
                     EditorGUILayout.HelpBox(
