@@ -104,6 +104,7 @@ Ui 버킷(`unique_chars_<Language>.txt`, Dialogue 접미사 없음) 추출 txt�
 
 1. **Apply 프로필** 지정 (이 repo: `ProjectExtractPathDefaults`가 Active Profile을 `Assets/Project/Content/Font/FontAtlasApplyProfile`로 시드), 엔트리 **켜** 토글(또는 **전체 켜기** / **전체 끄기**).
 2. **Generated 문자 적용**.
+   - 추출 탭의 **유럽어 모드**와 켜진 엔트리 버킷이 어긋나면(통합 모드에 `English`~`Spanish`, 언어별 모드에 `European`) 적용 탭·Console에 경고한다. 추출은 다른 모드의 txt를 지우지 않으므로, 그대로 두면 Apply가 실패하거나 남은 옛 txt로 굽는다.
    - Enabled 항목 중 **동일 `TMP_FontAsset`이 두 번 이상**이면 Console·Apply 탭에 경고한다 (실수 방지). `MergedEuropean`처럼 **서로 다른 폰트**에 같은 txt를 bake하는 구성은 Bucket만 같고 폰트가 다르면 경고하지 않는다.
    - **Ping**은 Project 창에서 프로필 에셋을 하이라이트한다.
    - Apply 시 대상 atlas 크기를 `2048x2048`로 맞춘 뒤 bake한다. **숫자** 역할은 프로필의 **숫자 아틀라스** 크기(기본 `512`, 2의 거듭제곱 64~4096)로 맞춘다.

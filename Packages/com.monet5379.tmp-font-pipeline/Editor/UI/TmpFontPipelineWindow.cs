@@ -334,6 +334,34 @@ namespace TmpFontPipeline.Editor
             }
 
             DrawDuplicateFontAssetWarnings();
+            DrawEuropeanModeWarnings();
+        }
+
+        private void DrawEuropeanModeWarnings()
+        {
+            if (_profile == null)
+            {
+                return;
+            }
+
+            EuropeanExtractMode mode = EuropeanExtractSettings.Mode;
+            IReadOnlyList<string> warnings =
+                FontAtlasApplyBucketWarnings.GetEuropeanModeMismatches(_profile.Entries, mode);
+            if (warnings.Count == 0)
+            {
+                return;
+            }
+
+            var body = new StringBuilder();
+            _ = body.AppendLine(
+                $"추출 탭의 유럽어 모드({EditorKoDisplayNames.EuropeanMode(mode)})와 맞지 않는 켜진 엔트리가 있습니다. " +
+                "txt가 없으면 Apply가 실패하고, 예전 추출 txt가 남아 있으면 옛 글자로 굽습니다:");
+            for (int i = 0; i < warnings.Count; i++)
+            {
+                _ = body.AppendLine($"• {warnings[i]}");
+            }
+
+            EditorGUILayout.HelpBox(body.ToString(), MessageType.Warning);
         }
 
         private void DrawDuplicateFontAssetWarnings()

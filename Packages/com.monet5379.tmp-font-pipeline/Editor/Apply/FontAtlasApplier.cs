@@ -58,6 +58,7 @@ namespace TmpFontPipeline.Editor
             }
 
             FontAtlasApplyDuplicateWarnings.LogEnabledDuplicateFontAssets(entries);
+            FontAtlasApplyBucketWarnings.LogEuropeanModeMismatches(entries, EuropeanExtractSettings.Mode);
 
             int successCount = 0;
             int skipCount = 0;
