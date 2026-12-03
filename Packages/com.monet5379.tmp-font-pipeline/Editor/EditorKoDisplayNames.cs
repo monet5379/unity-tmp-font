@@ -27,6 +27,7 @@ namespace TmpFontPipeline.Editor
             {
                 FontUsageRole.Ui => "UI",
                 FontUsageRole.Dialogue => "대화",
+                FontUsageRole.Number => "숫자",
                 _ => role.ToString(),
             };
 

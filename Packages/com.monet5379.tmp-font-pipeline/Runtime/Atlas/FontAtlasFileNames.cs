@@ -6,6 +6,7 @@ namespace TmpFontPipeline
     {
         public const string OutputPrefix = "unique_chars_";
         public const string DialogueOutputSuffix = "_StringDialogue";
+        public const string NumberOutputSuffix = "_Number";
 
         public static readonly string[] CjkLanguageFieldNames =
         {
@@ -39,7 +40,12 @@ namespace TmpFontPipeline
 
         public static string ResolveFileName(FontAtlasBucket bucket, FontUsageRole role)
         {
-            string suffix = role == FontUsageRole.Dialogue ? DialogueOutputSuffix : string.Empty;
+            string suffix = role switch
+            {
+                FontUsageRole.Dialogue => DialogueOutputSuffix,
+                FontUsageRole.Number => NumberOutputSuffix,
+                _ => string.Empty,
+            };
             return $"{OutputPrefix}{bucket}{suffix}.txt";
         }
 

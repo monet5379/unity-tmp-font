@@ -22,6 +22,7 @@ namespace TmpFontPipeline.Editor
         private const int StepVerifyResult = 9;
         private const int TotalApplySteps = StepVerifyResult;
         private const int DefaultAtlasSize = 2048;
+        private const int BoldWeightIndex = 7;
 
         private static readonly BindingFlags TmpInstanceNonPublic =
             BindingFlags.Instance | BindingFlags.NonPublic;
@@ -124,27 +125,110 @@ namespace TmpFontPipeline.Editor
                 return ApplyEntryResult.Skipped;
             }
 
+            if (!TryResolveCharacters(profile, entry, out string chars, out string source, out string resolveFailDetail))
+            {
+                LogApplyStep(context, StepReadGeneratedTxt, "적용 글자 읽기", false, resolveFailDetail);
+                _ = summary.AppendLine($"  실패 {EditorKoDisplayNames.EntryLabel(entry)}: {resolveFailDetail}");
+                return ApplyEntryResult.Failed;
+            }
+
+            LogApplyStep(context, StepReadGeneratedTxt, "적용 글자 읽기", true, $"{source} ({chars.Length}글자)");
+            LogCharacterDiff(entry, entry.FontAsset, chars);
+
+            ApplyEntryResult result =
+                TryBakeWithDynamicAndRestoreStatic(entry, source, context, entry.FontAsset, chars, summary);
+            if (result != ApplyEntryResult.Success)
+            {
+                return result;
+            }
+
+            return TryBakeBoldTypeface(entry, source, context, chars, summary);
+        }
+
+        /// <summary>
+        /// 엔트리를 구울 글자를 정한다. 숫자 역할은 프로필 고정 세트, 나머지는 Generated txt + 필수 글자다.
+        /// </summary>
+        public static bool TryResolveCharacters(
+            FontAtlasApplyProfile profile,
+            FontAtlasApplyEntry entry,
+            out string chars,
+            out string source,
+            out string failDetail)
+        {
+            chars = string.Empty;
+            source = string.Empty;
+            failDetail = string.Empty;
+
+            if (FontAtlasApplyProfile.UsesFixedCharacters(entry))
+            {
+                source = "숫자 고정 세트";
+                chars = profile.NumberCharacters;
+                if (chars.Length == 0)
+                {
+                    failDetail = "프로필의 숫자 고정 세트가 비어 있습니다";
+                    return false;
+                }
+
+                return true;
+            }
+
             string assetPath = profile.GetResolvedPath(entry);
             if (string.IsNullOrEmpty(assetPath))
             {
-                _ = summary.AppendLine($"  실패 {EditorKoDisplayNames.EntryLabel(entry)}: 프로필에 Generated 폴더가 없습니다");
-                return ApplyEntryResult.Failed;
+                failDetail = "프로필에 Generated 폴더가 없습니다";
+                return false;
             }
 
-            string absolutePath = AssetPathToAbsolute(assetPath);
-            if (!File.Exists(absolutePath))
+            if (!File.Exists(AssetPathToAbsolute(assetPath)))
             {
-                LogApplyStep(context, StepReadGeneratedTxt, "Generated txt 읽기", false, $"없음 {assetPath}");
-                _ = summary.AppendLine($"  실패 {EditorKoDisplayNames.EntryLabel(entry)}: 없음 {assetPath}");
-                return ApplyEntryResult.Failed;
+                failDetail = $"없음 {assetPath}";
+                return false;
             }
 
-            string chars = FontAtlasMandatoryCharacters.MergeIntoCharacterString(
-                File.ReadAllText(absolutePath, Encoding.UTF8));
-            LogApplyStep(context, StepReadGeneratedTxt, "Generated txt 읽기", true, $"{assetPath} ({chars.Length}글자)");
-            LogCharacterDiff(entry, entry.FontAsset, chars);
+            source = assetPath;
+            chars = FontAtlasMandatoryCharacters.MergeIntoCharacterString(
+                File.ReadAllText(AssetPathToAbsolute(assetPath), Encoding.UTF8));
+            return true;
+        }
 
-            return TryBakeWithDynamicAndRestoreStatic(entry, assetPath, context, entry.FontAsset, chars, summary);
+        /// <summary>Font Weights 700(Bold) 칸에 연결된 에셋. 없거나 자기 자신이면 null.</summary>
+        public static TMP_FontAsset GetBoldTypeface(TMP_FontAsset fontAsset)
+        {
+            TMP_FontWeightPair[] weights = fontAsset != null ? fontAsset.fontWeightTable : null;
+            if (weights == null || weights.Length <= BoldWeightIndex)
+            {
+                return null;
+            }
+
+            TMP_FontAsset bold = weights[BoldWeightIndex].regularTypeface;
+            return bold == fontAsset ? null : bold;
+        }
+
+        private static ApplyEntryResult TryBakeBoldTypeface(
+            FontAtlasApplyEntry entry,
+            string source,
+            string context,
+            string chars,
+            StringBuilder summary)
+        {
+            TMP_FontAsset bold = GetBoldTypeface(entry.FontAsset);
+            if (bold == null)
+            {
+                return ApplyEntryResult.Success;
+            }
+
+            string boldContext = $"{context} Bold ({bold.name})";
+            if (bold.atlasPopulationMode != AtlasPopulationMode.Static)
+            {
+                Debug.LogWarning(
+                    $"{EditorKoDisplayNames.LogPrefix}: {boldContext} — Static이 아니어서 Bold 굽기를 건너뜁니다.");
+                _ = summary.AppendLine(
+                    $"  건너뜀 {EditorKoDisplayNames.EntryLabel(entry)} Bold: {bold.name}이(가) Static이 아닙니다");
+                return ApplyEntryResult.Success;
+            }
+
+            LogCharacterDiff(entry, bold, chars);
+            return TryBakeWithDynamicAndRestoreStatic(entry, source, boldContext, bold, chars, summary);
         }
 
         private static ApplyEntryResult TryBakeWithDynamicAndRestoreStatic(
