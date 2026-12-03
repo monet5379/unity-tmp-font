@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
 ### Added
 
 - 창 **카탈로그** 탭 — `FontRoleCatalog`와 Apply 프로필을 SDF 단위로 대조한다(읽기 전용). `FontRoleCatalogCheck` · `FontRoleCatalogReport` · `FontAtlasApplySettings.ActiveCatalogPath` · `LoadActiveCatalog`
@@ -14,6 +16,11 @@
 
 - Apply — 숫자 역할 엔트리(Bold 웨이트 포함)는 2048 대신 프로필의 숫자 아틀라스 크기로 굽는다. 숫자 아틀라스에 글자가 다 들어가지 않으면 크기를 늘리라는 경고를 낸다
 - 창 Apply 구역에 숫자 아틀라스 크기를 표시한다
+
+### Notes
+
+- Git URL pin: `https://github.com/monet5379/unity-tmp-font.git?path=/Packages/com.monet5379.tmp-font-pipeline#v0.4.0`
+- 숫자 역할은 이제 512로 굽는다. 숫자 고정 세트가 길면 Apply 후 경고를 보고 프로필의 숫자 아틀라스 크기를 올린다
 
 ## [0.3.0] - 2026-12-03
 
